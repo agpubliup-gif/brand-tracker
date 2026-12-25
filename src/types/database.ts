@@ -46,6 +46,8 @@ export interface Visitor {
   referrer: string | null;
   ip_address: string | null;
   user_agent: string | null;
+  consent_given: boolean | null;
+  consent_date: string | null;
   email_hash: string | null;
   phone_hash: string | null;
   first_name_hash: string | null;

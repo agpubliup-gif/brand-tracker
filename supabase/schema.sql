@@ -74,6 +74,10 @@ CREATE TABLE visitors (
   ip_address INET,
   user_agent TEXT,
 
+  -- LGPD
+  consent_given BOOLEAN DEFAULT NULL,
+  consent_date TIMESTAMPTZ,
+
   -- Dados pessoais (para CAPI — armazenados com hash)
   email_hash TEXT,
   phone_hash TEXT,
@@ -380,3 +384,39 @@ $$ LANGUAGE plpgsql SECURITY DEFINER;
 -- Policy para server atualizar webhook_logs
 CREATE POLICY "Server atualiza webhook logs" ON webhook_logs
   FOR UPDATE USING (true);
+
+-- ============================================================
+-- LGPD — Retenção de dados (cleanup automático)
+-- Anonimiza visitors sem atividade há 12 meses
+-- Agendar no Supabase com pg_cron: SELECT cleanup_old_data();
+-- ============================================================
+CREATE OR REPLACE FUNCTION cleanup_old_data()
+RETURNS void AS $$
+BEGIN
+  -- Anonimiza dados pessoais de visitors inativos há 12+ meses
+  UPDATE visitors SET
+    email_hash = NULL,
+    email_encrypted = NULL,
+    phone_hash = NULL,
+    phone_encrypted = NULL,
+    first_name_hash = NULL,
+    last_name_hash = NULL,
+    city_hash = NULL,
+    state_hash = NULL,
+    country_hash = NULL,
+    ip_address = NULL,
+    user_agent = NULL,
+    fbp = NULL,
+    fbc = NULL
+  WHERE updated_at < NOW() - INTERVAL '12 months'
+    AND email_hash IS NOT NULL;
+
+  -- Remove webhook_logs com mais de 6 meses
+  DELETE FROM webhook_logs
+  WHERE created_at < NOW() - INTERVAL '6 months';
+
+  -- Remove eventos com mais de 18 meses
+  DELETE FROM events
+  WHERE created_at < NOW() - INTERVAL '18 months';
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;

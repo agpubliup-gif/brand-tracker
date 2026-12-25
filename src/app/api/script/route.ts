@@ -170,6 +170,9 @@ function generateTrackingScript({
 
   // ============ ENVIAR EVENTO ============
   function sendEvent(eventName, extraData) {
+    // LGPD: bloqueia tracking se consentimento foi negado
+    if (hasConsent === '0') return { event_id: null, user_id: userId };
+
     var eventId = genEventId();
     var payload = Object.assign({}, data, extraData || {}, {
       event_name: eventName,
@@ -185,7 +188,7 @@ function generateTrackingScript({
     }).catch(function() {});
 
     // Enviar pelo Pixel (browser) com mesmo event_id para deduplicação
-    if (PIXEL_ID && window.fbq) {
+    if (hasConsent === '1' && PIXEL_ID && window.fbq) {
       var fbParams = { eventID: eventId };
       if (extraData && extraData.value) {
         fbParams.value = extraData.value;
@@ -195,7 +198,7 @@ function generateTrackingScript({
     }
 
     // Enviar pelo gtag (browser)
-    if (GA4_ID && window.gtag) {
+    if (hasConsent === '1' && GA4_ID && window.gtag) {
       var gaParams = { event_id: eventId };
       if (extraData && extraData.value) {
         gaParams.value = extraData.value;
@@ -205,6 +208,45 @@ function generateTrackingScript({
     }
 
     return { event_id: eventId, user_id: userId };
+  }
+
+  // ============ LGPD CONSENT BANNER ============
+  var consentKey = 'bt_consent_' + CLIENT;
+  var hasConsent = localStorage.getItem(consentKey);
+
+  function showConsentBanner() {
+    if (hasConsent !== null) return;
+    var banner = document.createElement('div');
+    banner.id = 'bt-consent';
+    banner.style.cssText = 'position:fixed;bottom:0;left:0;right:0;background:#1a1a2e;color:#fff;padding:16px 20px;font-size:14px;z-index:999999;display:flex;align-items:center;justify-content:space-between;gap:12px;font-family:sans-serif;box-shadow:0 -2px 10px rgba(0,0,0,.3)';
+    banner.innerHTML = '<span>Usamos cookies para medir o desempenho dos anúncios e melhorar sua experiência. <a href="${apiUrl}/privacidade" style="color:#60a5fa;text-decoration:underline" target="_blank">Política de Privacidade</a></span><span style="display:flex;gap:8px"><button id="bt-accept" style="background:#3b82f6;color:#fff;border:none;padding:8px 20px;border-radius:6px;cursor:pointer;font-size:13px">Aceitar</button><button id="bt-reject" style="background:transparent;color:#9ca3af;border:1px solid #374151;padding:8px 16px;border-radius:6px;cursor:pointer;font-size:13px">Recusar</button></span>';
+    document.body.appendChild(banner);
+    document.getElementById('bt-accept').onclick = function() {
+      localStorage.setItem(consentKey, '1');
+      hasConsent = '1';
+      banner.remove();
+      fetch('${apiUrl}/api/consent', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ client_slug: CLIENT, user_id: userId, consent_given: true })
+      }).catch(function(){});
+    };
+    document.getElementById('bt-reject').onclick = function() {
+      localStorage.setItem(consentKey, '0');
+      hasConsent = '0';
+      banner.remove();
+      fetch('${apiUrl}/api/consent', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ client_slug: CLIENT, user_id: userId, consent_given: false })
+      }).catch(function(){});
+    };
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', showConsentBanner);
+  } else {
+    showConsentBanner();
   }
 
   // ============ AUTO: PAGEVIEW ============
