@@ -38,6 +38,8 @@ export async function middleware(request: NextRequest) {
     request.nextUrl.pathname.startsWith('/api/track') ||
     request.nextUrl.pathname.startsWith('/api/webhook') ||
     request.nextUrl.pathname.startsWith('/api/script') ||
+    request.nextUrl.pathname.startsWith('/api/consent') ||
+    request.nextUrl.pathname.startsWith('/api/privacy') ||
     request.nextUrl.pathname.startsWith('/login');
 
   if (!user && !isPublicRoute) {
