@@ -52,6 +52,22 @@ Permite cadastrar vários clientes, cada um com seus pixels e tokens, e acompanh
    - Webhook genérico para receber compras (Hotmart, Kiwify, etc.)
    - Template de prompt para conectar qualquer API
 
+6. **LGPD**
+   - Banner de consentimento no script gerado (aceitar/recusar cookies)
+   - API /api/consent para registrar consentimento
+   - API /api/privacy para direitos do titular (acesso e anonimização)
+   - Retenção automática: cleanup_old_data() anonimiza inativos após 12 meses
+   - Script respeita consentimento (bloqueia tracking se recusou)
+
+## Status de Desenvolvimento
+- [x] Fase 1 — Arquitetura e planejamento
+- [x] Fase 2 — Projeto Next.js + Git + CLAUDE.md
+- [ ] Fase 3 — Aplicar schema no Supabase (precisa das credenciais)
+- [x] Fase 4 — Tracking server-side (Meta CAPI + GA4 MP)
+- [x] Fase 5 — CRM + Dashboard
+- [x] Fase 6 — LGPD + Segurança
+- [ ] Fase 7 — Deploy na Vercel (precisa das credenciais)
+
 ## Como Trabalhar
 - Mostrar PLANO antes de construir
 - Git desde o começo com commits claros
