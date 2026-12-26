@@ -5,10 +5,10 @@ import { createSupabaseBrowser } from '@/lib/supabase-browser';
 import type { Lead, PipelineStage } from '@/types/database';
 
 const STAGES: { key: PipelineStage; label: string; color: string }[] = [
-  { key: 'Contact', label: 'Contato', color: 'border-blue-500' },
-  { key: 'Lead', label: 'Lead', color: 'border-yellow-500' },
-  { key: 'InitiateCheckout', label: 'Checkout', color: 'border-orange-500' },
-  { key: 'Purchase', label: 'Compra', color: 'border-green-500' },
+  { key: 'contact', label: 'Contato', color: 'border-blue-500' },
+  { key: 'lead', label: 'Lead', color: 'border-yellow-500' },
+  { key: 'initiate_checkout', label: 'Checkout', color: 'border-orange-500' },
+  { key: 'purchase', label: 'Compra', color: 'border-green-500' },
 ];
 
 export default function PipelinePage() {
@@ -119,9 +119,9 @@ export default function PipelinePage() {
                     {lead.name && lead.email && (
                       <p className="text-xs text-gray-400 mt-0.5 truncate">{lead.name}</p>
                     )}
-                    {lead.value && (
+                    {lead.deal_value && (
                       <p className="text-xs text-green-400 mt-1">
-                        R$ {Number(lead.value).toFixed(2)}
+                        R$ {Number(lead.deal_value).toFixed(2)}
                       </p>
                     )}
                     <p className="text-xs text-gray-500 mt-1">
