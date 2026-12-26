@@ -9,6 +9,7 @@ const navItems = [
   { href: '/clients', label: 'Clientes', icon: '🏢' },
   { href: '/pipeline', label: 'Pipeline', icon: '🔄' },
   { href: '/analytics', label: 'Analytics', icon: '📈' },
+  { href: '/integration', label: 'Integração', icon: '🔗' },
 ];
 
 export default function DashboardLayout({
